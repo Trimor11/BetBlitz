@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BetBlitz — Bet Smart</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading-screen">
+  <div class="load-logo">
+    <div class="load-logo-mark">⚡</div>
+    BetBlitz
+  </div>
+  <div class="load-bar"><div class="load-bar__fill"></div></div>
+  <p style="color:var(--text-3);font-size:0.72rem">Loading live odds…</p>
+</div>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav__logo">
+    <div class="nav__logo-mark">⚡</div>
+    Bet<span>Blitz</span>
+  </div>
+  <div class="nav__search">
+    <span class="nav__search-icon">🔍</span>
+    <input placeholder="Search matches, teams…"/>
+  </div>
+  <div class="nav__links">
+    <a class="nav__link active" data-page="home">Home</a>
+    <a class="nav__link" data-page="live">
+      <div class="nav__live-dot"></div> Live
+    </a>
+    <a class="nav__link" data-page="sports">Sports</a>
+    <a class="nav__link" data-page="casino">Casino</a>
+    <a class="nav__link" data-page="promos">Promos</a>
+    <a class="nav__link" data-page="mybets">My Bets</a>
+  </div>
+  <div class="nav__right">
+    <div id="nav-auth-area" style="display:flex;gap:6px">
+      <button class="btn btn--ghost btn--sm" data-page="login">Sign in</button>
+      <button class="btn btn--accent btn--sm" data-page="register">Register</button>
+    </div>
+    <div id="nav-user-area" style="display:none;align-items:center;gap:8px">
+      <div class="nav__balance-wrap">
+        💰 <span class="nav__balance bal">€1000.00</span>
+        <button class="btn btn--accent btn--sm" data-page="deposit" style="padding:3px 8px;font-size:0.7rem">+</button>
+      </div>
+      <div class="nav__avatar" data-page="account">U</div>
+      <button id="logout-btn" class="btn btn--ghost btn--sm">Out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- App layout -->
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Sports</div>
+      <button class="sidebar-btn active" onclick="BB.sport='football';BB.navigate(BB.page)">
+        <span class="sidebar-btn__icon">⚽</span> Football
+        <span class="sidebar-btn__badge">86</span>
+      </button>
+      <button class="sidebar-btn" onclick="BB.sport='basketball';BB.navigate(BB.page)">
+        <span class="sidebar-btn__icon">🏀</span> Basketball
+        <span class="sidebar-btn__badge">24</span>
+      </button>
+      <button class="sidebar-btn" onclick="BB.sport='tennis';BB.navigate(BB.page)">
+        <span class="sidebar-btn__icon">🎾</span> Tennis
+        <span class="sidebar-btn__badge">18</span>
+      </button>
+      <button class="sidebar-btn" onclick="BB.sport='mma';BB.navigate(BB.page)">
+        <span class="sidebar-btn__icon">🥊</span> MMA
+        <span class="sidebar-btn__badge">6</span>
+      </button>
+      <button class="sidebar-btn" onclick="BB.sport='all';BB.navigate(BB.page)">
+        <span class="sidebar-btn__icon">🏆</span> All Sports
+      </button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Menu</div>
+      <button class="sidebar-btn" data-page="home"><span class="sidebar-btn__icon">🏠</span> Home</button>
+      <button class="sidebar-btn" data-page="live"><span class="sidebar-btn__icon">🔴</span> Live</button>
+      <button class="sidebar-btn" data-page="casino"><span class="sidebar-btn__icon">🎰</span> Casino</button>
+      <button class="sidebar-btn" data-page="mybets"><span class="sidebar-btn__icon">🎫</span> My Bets</button>
+      <button class="sidebar-btn" data-page="account"><span class="sidebar-btn__icon">👤</span> Account</button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Responsible</div>
+      <button class="sidebar-btn" style="color:var(--text-3);pointer-events:none;font-size:0.75rem">
+        <span class="sidebar-btn__icon">🔒</span> Deposit Limits
+      </button>
+      <button class="sidebar-btn" style="color:var(--text-3);pointer-events:none;font-size:0.75rem">
+        <span class="sidebar-btn__icon">⏱️</span> Self-Exclusion
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Ticker -->
+    <div class="ticker">
+      <div class="ticker-tag"><div class="nav__live-dot"></div> LIVE</div>
+      <div class="ticker-scroll-wrap">
+        <div class="ticker-items" id="ticker-items"></div>
+      </div>
+    </div>
+
+    <!-- API status -->
+    <div class="api-status">
+      <div class="api-dot loading" id="api-dot"></div>
+      <span id="api-txt">Connecting…</span>
+    </div>
+
+    <!-- ══ HOME ══ -->
+    <div id="pg-home" class="page on">
+      <div class="hero-promo">
+        <div class="hero-promo__tag">⚡ Welcome Offer</div>
+        <div class="hero-promo__title">Bet Smart.<br><span>Win Big.</span></div>
+        <div class="hero-promo__sub">Live odds on 1000+ events daily. Instant payouts. Licensed in Kosovo.</div>
+        <div class="hero-promo__actions">
+          <button class="btn btn--accent btn--lg" data-page="register">Join Free →</button>
+          <button class="btn btn--surface btn--lg" data-page="sports">Browse Odds</button>
+        </div>
+        <div class="hero-promo__stats">
+          <div class="hero-stat"><div class="hero-stat__val">50K+</div><div class="hero-stat__label">Active users</div></div>
+          <div class="hero-stat"><div class="hero-stat__val">1000+</div><div class="hero-stat__label">Daily events</div></div>
+          <div class="hero-stat"><div class="hero-stat__val">€100</div><div class="hero-stat__label">Welcome bonus</div></div>
+          <div class="hero-stat"><div class="hero-stat__val">24/7</div><div class="hero-stat__label">Support</div></div>
+        </div>
+      </div>
+      <div class="sport-pills">
+        <div class="sport-pill active" onclick="setPill(this,'football')">⚽ Football</div>
+        <div class="sport-pill" onclick="setPill(this,'basketball')">🏀 Basketball</div>
+        <div class="sport-pill" onclick="setPill(this,'tennis')">🎾 Tennis</div>
+        <div class="sport-pill" onclick="setPill(this,'mma')">🥊 MMA</div>
+        <div class="sport-pill" onclick="setPill(this,'all')">🏆 All</div>
+      </div>
+      <div class="section-head">
+        <div class="section-head-title">⚽ Featured Matches</div>
+        <a class="section-head-link" data-page="sports">See all →</a>
+      </div>
+      <div class="section-body" id="matches-list"></div>
+    </div>
+
+    <!-- ══ LIVE ══ -->
+    <div id="pg-live" class="page">
+      <div class="section-head">
+        <div class="section-head-title"><div class="nav__live-dot" style="margin-right:5px"></div> Live Now</div>
+      </div>
+      <div class="section-body" id="matches-list"></div>
+    </div>
+
+    <!-- ══ SPORTS ══ -->
+    <div id="pg-sports" class="page">
+      <div class="sport-pills" style="border-top:1px solid var(--border)">
+        <div class="sport-pill active" onclick="setPill(this,'football')">⚽ Football</div>
+        <div class="sport-pill" onclick="setPill(this,'basketball')">🏀 Basketball</div>
+        <div class="sport-pill" onclick="setPill(this,'tennis')">🎾 Tennis</div>
+        <div class="sport-pill" onclick="setPill(this,'mma')">🥊 MMA</div>
+        <div class="sport-pill" onclick="setPill(this,'all')">🏆 All</div>
+      </div>
+      <div class="section-head">
+        <div class="section-head-title">All Matches</div>
+      </div>
+      <div class="section-body" id="matches-list"></div>
+    </div>
+
+    <!-- ══ CASINO ══ -->
+    <div id="pg-casino" class="page">
+      <div class="hero-promo" style="margin-bottom:0">
+        <div class="hero-promo__tag">🎰 Casino</div>
+        <div class="hero-promo__title"><span>Live</span> Casino Games</div>
+        <div class="hero-promo__sub">Slots, Roulette, Blackjack & Dice. Play responsibly. 18+</div>
+      </div>
+      <div class="section-head" style="margin-top:14px">
+        <div class="section-head-title">🎮 All Games</div>
+        <span style="font-size:0.72rem;color:var(--text-3)">Click to play</span>
+      </div>
+      <div class="section-body">
+        <div class="casino-grid" id="casino-grid"></div>
+      </div>
+    </div>
+
+    <!-- ══ PROMOS ══ -->
+    <div id="pg-promos" class="page">
+      <div class="section-head"><div class="section-head-title">🎁 Promotions</div></div>
+      <div class="section-body">
+        <div class="promo-row">
+          <div class="promo-emoji">🎁</div>
+          <div><div class="promo-name">Welcome Bonus — €100 Free Bet</div><div class="promo-desc">New players receive a €100 free bet on first deposit of €20+. Wagering requirements apply.</div></div>
+          <button class="btn btn--accent btn--sm" data-page="register" style="margin-left:auto;flex-shrink:0">Claim</button>
+        </div>
+        <div class="promo-row">
+          <div class="promo-emoji">⚡</div>
+          <div><div class="promo-name">Acca Boost — 50% Extra</div><div class="promo-desc">4+ football selections? Get up to 50% profit boost on your accumulator winnings.</div></div>
+          <button class="btn btn--surface btn--sm" style="margin-left:auto;flex-shrink:0">Details</button>
+        </div>
+        <div class="promo-row">
+          <div class="promo-emoji">🔄</div>
+          <div><div class="promo-name">Cash Out — Any Time</div><div class="promo-desc">Lock in profits or cut losses before the event ends with our Cash Out feature.</div></div>
+          <button class="btn btn--surface btn--sm" style="margin-left:auto;flex-shrink:0">Details</button>
+        </div>
+        <div class="promo-row">
+          <div class="promo-emoji">🎰</div>
+          <div><div class="promo-name">Monday Free Spins — 50 Spins</div><div class="promo-desc">Deposit €30+ over the weekend and get 50 free spins every Monday on Lucky 7s.</div></div>
+          <button class="btn btn--surface btn--sm" style="margin-left:auto;flex-shrink:0">Details</button>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:8px;font-size:0.72rem;color:var(--text-3);line-height:1.7">
+          ⚠️ Gambling can be addictive. Please play responsibly. Must be 18+ to use BetBlitz. If you need help, visit <strong>gamblingtherapy.org</strong> or <strong>begambleaware.org</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MY BETS ══ -->
+    <div id="pg-mybets" class="page">
+      <div class="section-head"><div class="section-head-title">🎫 My Bets</div></div>
+      <div class="section-body" id="history-container"></div>
+    </div>
+
+    <!-- ══ ACCOUNT ══ -->
+    <div id="pg-account" class="page">
+      <div class="section-head"><div class="section-head-title">👤 Account</div></div>
+      <div class="section-body">
+        <div style="display:flex;align-items:center;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px">
+          <div class="nav__avatar" style="width:44px;height:44px;font-size:1rem" id="acc-av">U</div>
+          <div>
+            <div style="font-weight:700;font-size:1rem" id="acc-name">—</div>
+            <div style="color:var(--text-3);font-size:0.78rem" id="acc-email">—</div>
+          </div>
+          <button class="btn btn--accent btn--sm" data-page="deposit" style="margin-left:auto">+ Deposit</button>
+        </div>
+        <div class="acc-grid">
+          <div class="acc-card"><div class="acc-card__label">Balance</div><div class="acc-card__val green" id="acc-bal">€0.00</div></div>
+          <div class="acc-card"><div class="acc-card__label">Total Won</div><div class="acc-card__val green" id="acc-won">€0.00</div></div>
+          <div class="acc-card"><div class="acc-card__label">Total Staked</div><div class="acc-card__val" id="acc-lost">€0.00</div></div>
+          <div class="acc-card"><div class="acc-card__label">Bets Placed</div><div class="acc-card__val" id="acc-bets">0</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <button class="btn btn--surface" data-page="mybets">View Bets</button>
+          <button id="logout-btn" class="btn btn--ghost">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="rg-footer">
+      <span class="rg-18">18+</span>
+      <span>Gamble responsibly. BetBlitz is licensed by the Kosovo Gambling Supervisory Commission.</span>
+      <span style="margin-left:auto;display:flex;gap:12px">
+        <a href="https://gamblingtherapy.org" target="_blank" style="text-decoration:underline">Help</a>
+        <a href="#" style="text-decoration:underline">T&Cs</a>
+      </span>
+    </div>
+
+  </main>
+
+  <!-- Bet Slip -->
+  <aside class="slip" id="slip-panel">
+    <div class="slip-head">
+      <div class="slip-title">
+        Bet Slip
+        <span class="slip-count" id="slip-cnt">0</span>
+      </div>
+      <button class="btn btn--ghost btn--sm" id="slip-clear" style="color:var(--text-3)">Clear</button>
+    </div>
+    <div class="slip-tabs">
+      <div class="slip-tab active">Single</div>
+      <div class="slip-tab">Accumulator</div>
+    </div>
+    <div class="slip-body" id="slip-body">
+      <div class="slip-empty">
+        <div class="slip-empty-icon">🎫</div>
+        <p>Select odds from any match to add selections here</p>
+      </div>
+    </div>
+    <div class="slip-footer" id="slip-foot" style="display:none">
+      <div class="slip-quick">
+        <button class="slip-quick-btn" data-amt="1">€1</button>
+        <button class="slip-quick-btn" data-amt="5">€5</button>
+        <button class="slip-quick-btn" data-amt="10">€10</button>
+        <button class="slip-quick-btn" data-amt="25">€25</button>
+        <button class="slip-quick-btn" data-amt="50">€50</button>
+      </div>
+      <div class="slip-totals">
+        <div class="slip-total-row">
+          <span class="slip-total-label">Total stake</span>
+          <span class="slip-total-val" id="st-stake">€0.00</span>
+        </div>
+        <div class="slip-total-row">
+          <span class="slip-total-label">Potential win</span>
+          <span class="slip-total-val green" id="st-win">€0.00</span>
+        </div>
+      </div>
+      <button class="place-btn" id="slip-place">⚡ Place Bet</button>
+    </div>
+  </aside>
+
+</div><!-- end app-layout -->
+
+<!-- Mobile slip btn -->
+<button class="mob-slip-btn" id="mob-slip-btn">🎫</button>
+
+<!-- ════ MODALS ════ -->
+
+<!-- Login -->
+<div class="modal-bg" id="modal-login">
+  <div class="modal-box">
+    <button class="modal-close">✕</button>
+    <div class="modal-title">Welcome back ⚡</div>
+    <div class="modal-sub">Sign in to BetBlitz</div>
+    <form id="login-form">
+      <div class="field"><label class="field-label">Email</label><input class="field-input" type="email" id="li-email" placeholder="you@example.com" required/></div>
+      <div class="field"><label class="field-label">Password</label><input class="field-input" type="password" id="li-pass" placeholder="••••••••" required/></div>
+      <button type="submit" class="btn btn--accent btn--full btn--lg" style="margin-top:6px">Sign In →</button>
+    </form>
+    <div class="modal-switch">No account? <a id="sw-reg">Register free</a></div>
+  </div>
+</div>
+
+<!-- Register -->
+<div class="modal-bg" id="modal-register">
+  <div class="modal-box">
+    <button class="modal-close">✕</button>
+    <div class="modal-title">Join BetBlitz ⚡</div>
+    <div class="modal-sub">Create your account — €1000 free play to start</div>
+    <form id="register-form">
+      <div class="field"><label class="field-label">Full Name</label><input class="field-input" type="text" id="rg-name" placeholder="Your name" required/></div>
+      <div class="field"><label class="field-label">Email</label><input class="field-input" type="email" id="rg-email" placeholder="you@example.com" required/></div>
+      <div class="field"><label class="field-label">Password</label><input class="field-input" type="password" id="rg-pass" placeholder="Min. 6 characters" required/></div>
+      <div class="field"><label class="field-label">Date of Birth (18+)</label><input class="field-input" type="date" id="rg-dob" required/></div>
+      <button type="submit" class="btn btn--accent btn--full btn--lg" style="margin-top:6px">Create Account →</button>
+    </form>
+    <div style="font-size:0.68rem;color:var(--text-3);text-align:center;margin-top:10px">18+ only. Please gamble responsibly.</div>
+    <div class="modal-switch">Already registered? <a id="sw-log">Sign in</a></div>
+  </div>
+</div>
+
+<!-- Deposit -->
+<div class="modal-bg" id="modal-deposit">
+  <div class="modal-box">
+    <button class="modal-close">✕</button>
+    <div class="modal-title">Deposit 💰</div>
+    <div class="modal-sub">Current balance: <strong class="bal" style="color:var(--accent)">€0.00</strong></div>
+    <form id="deposit-form">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        <button type="button" class="btn btn--surface btn--sm qd-btn" data-amt="10">€10</button>
+        <button type="button" class="btn btn--surface btn--sm qd-btn" data-amt="20">€20</button>
+        <button type="button" class="btn btn--surface btn--sm qd-btn" data-amt="50">€50</button>
+        <button type="button" class="btn btn--surface btn--sm qd-btn" data-amt="100">€100</button>
+        <button type="button" class="btn btn--surface btn--sm qd-btn" data-amt="200">€200</button>
+      </div>
+      <div class="field"><label class="field-label">Amount (€)</label><input class="field-input" type="number" id="dep-amount" min="10" placeholder="Enter amount" required/></div>
+      <div class="field">
+        <label class="field-label">Payment Method</label>
+        <select class="field-input">
+          <option>💳 Credit / Debit Card</option>
+          <option>🏦 Bank Transfer</option>
+          <option>📱 Mobile Payment</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn--accent btn--full btn--lg" style="margin-top:6px">Deposit Now →</button>
+    </form>
+    <div style="font-size:0.68rem;color:var(--text-3);text-align:center;margin-top:8px">Min €10. Instant. Gamble responsibly.</div>
+  </div>
+</div>
+
+<!-- Casino game -->
+<div class="modal-bg" id="modal-game">
+  <div class="modal-box" style="max-width:460px">
+    <button class="modal-close">✕</button>
+    <div class="modal-title" id="game-title">Game</div>
+    <div class="casino-game-area" id="game-area"></div>
+    <div style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--text-3)">
+      Balance: <strong class="bal" style="color:var(--accent)">€0.00</strong>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+<script>
+function setPill(el, sport) {
+  document.querySelectorAll('.sport-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  BB.sport = sport;
+  BB.loadMatches(BB.page);
+}
+</script>
+</body>
+</html>
